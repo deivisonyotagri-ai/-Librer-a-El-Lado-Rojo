@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Lado Rojo — Librería</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast" id="toast"></div>
+
+<!-- ==================== PANTALLA 1: LOGIN ==================== -->
+<div class="pantalla activa" id="pantalla-login">
+  <div class="login-wrapper">
+    <div class="login-box">
+      <div class="login-logo">El Lado <span>Rojo</span></div>
+      <p class="login-subtitulo">Tu librería de confianza</p>
+
+      <div class="login-tabs">
+        <button class="login-tab activo" onclick="switchTab('login')">Iniciar sesión</button>
+        <button class="login-tab" onclick="switchTab('registro')">Registrarse</button>
+      </div>
+
+      <!-- FORM LOGIN -->
+      <div class="form-login activo" id="form-login">
+        <div class="error-msg" id="error-login">Correo o contraseña incorrectos.</div>
+        <div class="input-grupo">
+          <label>Correo electrónico</label>
+          <input class="input-campo" type="email" id="login-email" placeholder="tu@correo.com">
+        </div>
+        <div class="input-grupo">
+          <label>Contraseña</label>
+          <input class="input-campo" type="password" id="login-pass" placeholder="••••••••">
+        </div>
+        <button class="btn-rojo ancho" onclick="iniciarSesion()">Entrar</button>
+      </div>
+
+      <!-- FORM REGISTRO -->
+      <div class="form-registro" id="form-registro">
+        <div class="error-msg" id="error-registro"></div>
+        <div class="input-grupo">
+          <label>Nombre completo</label>
+          <input class="input-campo" type="text" id="reg-nombre" placeholder="Ana García">
+        </div>
+        <div class="input-grupo">
+          <label>Correo electrónico</label>
+          <input class="input-campo" type="email" id="reg-email" placeholder="tu@correo.com">
+        </div>
+        <div class="input-grupo">
+          <label>Contraseña</label>
+          <input class="input-campo" type="password" id="reg-pass" placeholder="Mínimo 6 caracteres">
+        </div>
+        <button class="btn-rojo ancho" onclick="registrar()">Crear cuenta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PANTALLA 2: CATÁLOGO ==================== -->
+<div class="pantalla" id="pantalla-catalogo">
+  <nav class="navbar">
+    <div class="navbar-logo">El Lado <span>Rojo</span></div>
+    <div class="navbar-links">
+      <span class="nav-link activo" onclick="irA('catalogo')">Catálogo</span>
+      <span class="nav-link" onclick="irA('comentarios')">Comentarios</span>
+      <button class="nav-carrito" onclick="irA('carrito')">🛒 <span id="contador-carrito">0</span></button>
+      <button class="nav-usuario" id="btn-usuario" onclick="cerrarSesion()">Salir</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-texto">
+      <span class="hero-label">✦ Nueva colección disponible</span>
+      <h1>Encuentra tu próxima <em>historia</em></h1>
+      <p>Más de 200 títulos cuidadosamente seleccionados para cada tipo de lector.</p>
+      <div class="hero-btns">
+        <button class="btn-rojo" onclick="document.getElementById('seccion-libros').scrollIntoView({behavior:'smooth'})">Explorar catálogo</button>
+        <button class="btn-outline" style="color:rgba(255,255,255,0.8);border-color:rgba(255,255,255,0.3);" onclick="irA('comentarios')">Ver reseñas</button>
+      </div>
+    </div>
+    <div class="hero-stat">200+<br>títulos</div>
+  </div>
+
+  <div class="catalogo-contenido" id="seccion-libros">
+    <h2 class="seccion-titulo">Nuestro catálogo</h2>
+    <p class="seccion-sub">Filtra por género y encuentra exactamente lo que buscas</p>
+    <div class="filtros" id="filtros">
+      <button class="filtro-chip activo" onclick="filtrar(this,'todos')">Todos</button>
+      <button class="filtro-chip" onclick="filtrar(this,'novela')">Novela</button>
+      <button class="filtro-chip" onclick="filtrar(this,'ciencia-ficcion')">Ciencia ficción</button>
+      <button class="filtro-chip" onclick="filtrar(this,'historia')">Historia</button>
+      <button class="filtro-chip" onclick="filtrar(this,'terror')">Terror</button>
+      <button class="filtro-chip" onclick="filtrar(this,'poesia')">Poesía</button>
+      <button class="filtro-chip" onclick="filtrar(this,'clasico')">Clásico</button>
+    </div>
+    <div class="libros-grid" id="libros-grid"></div>
+  </div>
+</div>
+
+<!-- ==================== PANTALLA 3: CARRITO ==================== -->
+<div class="pantalla" id="pantalla-carrito">
+  <nav class="navbar">
+    <div class="navbar-logo">El Lado <span>Rojo</span></div>
+    <div class="navbar-links">
+      <span class="nav-link" onclick="irA('catalogo')">← Seguir comprando</span>
+      <button class="nav-carrito" onclick="irA('carrito')">🛒 <span id="contador-carrito2">0</span></button>
+    </div>
+  </nav>
+  <div class="checkout-layout">
+    <div class="checkout-izq">
+      <div class="card-blanca">
+        <div class="card-titulo">
+          Tu carrito
+          <span class="badge-n" id="carrito-badge-n">0</span>
+        </div>
+        <div id="carrito-items-lista"></div>
+      </div>
+    </div>
+    <div class="checkout-der">
+      <div class="card-blanca">
+        <div class="card-titulo">Resumen</div>
+        <div class="cupón-row">
+          <input class="input-campo" type="text" id="cupon-input" placeholder="Código de descuento">
+          <button class="btn-outline" onclick="aplicarCupon()">Aplicar</button>
+        </div>
+        <div class="resumen-fila"><span>Subtotal</span><span id="resumen-subtotal">$0</span></div>
+        <div class="resumen-fila"><span>Envío</span><span id="resumen-envio">$8.000</span></div>
+        <div class="resumen-fila" id="fila-descuento" style="display:none;color:var(--verde)"><span>Descuento</span><span id="resumen-descuento">-$0</span></div>
+        <div class="resumen-total"><span>Total</span><span id="resumen-total">$0</span></div>
+        <br>
+        <button class="btn-rojo ancho" onclick="irA('envio')">Proceder al pago →</button>
+        <button class="btn-outline ancho" onclick="irA('catalogo')">Seguir comprando</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PANTALLA 4: ENVÍO ==================== -->
+<div class="pantalla" id="pantalla-envio">
+  <nav class="navbar">
+    <div class="navbar-logo">El Lado <span>Rojo</span></div>
+  </nav>
+  <div class="progreso-bar">
+    <div class="paso">
+      <div class="paso-circulo activo" id="circulo-1">1</div>
+      <span class="paso-nombre activo" id="nombre-1">Envío</span>
+    </div>
+    <div class="paso-linea" id="linea-1"></div>
+    <div class="paso">
+      <div class="paso-circulo" id="circulo-2">2</div>
+      <span class="paso-nombre" id="nombre-2">Pago</span>
+    </div>
+    <div class="paso-linea" id="linea-2"></div>
+    <div class="paso">
+      <div class="paso-circulo" id="circulo-3">3</div>
+      <span class="paso-nombre" id="nombre-3">Confirmación</span>
+    </div>
+  </div>
+  <div class="checkout-layout">
+    <div class="checkout-izq">
+      <div class="card-blanca">
+        <div class="card-titulo">¿A dónde enviamos tus libros?</div>
+        <div class="input-grupo">
+          <label>Nombre completo</label>
+          <input class="input-campo" type="text" id="env-nombre" placeholder="Ana García">
+        </div>
+        <div class="input-grupo">
+          <label>Teléfono</label>
+          <input class="input-campo" type="tel" id="env-telefono" placeholder="+57 300 000 0000">
+        </div>
+        <div class="input-grupo">
+          <label>Dirección</label>
+          <input class="input-campo" type="text" id="env-direccion" placeholder="Calle 123 # 45-67">
+        </div>
+        <div class="input-grid2">
+          <div class="input-grupo">
+            <label>Ciudad</label>
+            <input class="input-campo" type="text" id="env-ciudad" placeholder="Bogotá">
+          </div>
+          <div class="input-grupo">
+            <label>Código postal</label>
+            <input class="input-campo" type="text" id="env-cp" placeholder="110111">
+          </div>
+        </div>
+        <div class="input-grupo">
+          <label>Notas de entrega (opcional)</label>
+          <textarea class="input-campo" id="env-notas" placeholder="Apto 301, timbre A..."></textarea>
+        </div>
+        <button class="btn-rojo ancho" onclick="irAPago()">Continuar al pago →</button>
+        <button class="btn-outline ancho" onclick="irA('carrito')">← Volver al carrito</button>
+      </div>
+    </div>
+    <div class="checkout-der">
+      <div class="card-blanca">
+        <div class="card-titulo">Tu pedido</div>
+        <div id="envio-resumen-items"></div>
+        <div class="resumen-total" style="margin-top:14px;"><span>Total</span><span id="envio-total" style="color:var(--rojo)">$0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PANTALLA 5: PAGO ==================== -->
+<div class="pantalla" id="pantalla-pago">
+  <nav class="navbar">
+    <div class="navbar-logo">El Lado <span>Rojo</span></div>
+  </nav>
+  <div class="progreso-bar">
+    <div class="paso">
+      <div class="paso-circulo hecho">✓</div>
+      <span class="paso-nombre hecho">Envío</span>
+    </div>
+    <div class="paso-linea hecha"></div>
+    <div class="paso">
+      <div class="paso-circulo activo">2</div>
+      <span class="paso-nombre activo">Pago</span>
+    </div>
+    <div class="paso-linea"></div>
+    <div class="paso">
+      <div class="paso-circulo">3</div>
+      <span class="paso-nombre">Confirmación</span>
+    </div>
+  </div>
+  <div class="checkout-layout">
+    <div class="checkout-izq">
+      <div class="card-blanca">
+        <div class="card-titulo">¿Cómo quieres pagar?</div>
+        <div class="pay-opcion seleccionado" onclick="selectPago(this,'tarjeta')">
+          <div class="pay-radio"><div class="pay-radio-dot"></div></div>
+          <div><div class="pay-label">Tarjeta de crédito / débito</div><div class="pay-sub">Visa, Mastercard, Amex</div></div>
+        </div>
+        <div class="tarjeta-form visible" id="form-tarjeta">
+          <div class="input-grupo">
+            <label>Número de tarjeta</label>
+            <input class="input-campo" type="text" id="tar-numero" placeholder="1234 5678 9012 3456" maxlength="19">
+          </div>
+          <div class="input-grid2">
+            <div class="input-grupo">
+              <label>Vencimiento</label>
+              <input class="input-campo" type="text" id="tar-vence" placeholder="MM/AA" maxlength="5">
+            </div>
+            <div class="input-grupo">
+              <label>CVV</label>
+              <input class="input-campo" type="text" id="tar-cvv" placeholder="•••" maxlength="4">
+            </div>
+          </div>
+          <div class="input-grupo">
+            <label>Nombre en la tarjeta</label>
+            <input class="input-campo" type="text" id="tar-nombre" placeholder="ANA GARCIA">
+          </div>
+        </div>
+        <div class="pay-opcion" onclick="selectPago(this,'pse')">
+          <div class="pay-radio"><div class="pay-radio-dot"></div></div>
+          <div><div class="pay-label">PSE</div><div class="pay-sub">Débito directo desde tu banco</div></div>
+        </div>
+        <div class="pay-opcion" onclick="selectPago(this,'nequi')">
+          <div class="pay-radio"><div class="pay-radio-dot"></div></div>
+          <div><div class="pay-label">Nequi / Daviplata</div><div class="pay-sub">Pago con billetera digital</div></div>
+        </div>
+        <div class="pay-opcion" onclick="selectPago(this,'contraentrega')">
+          <div class="pay-radio"><div class="pay-radio-dot"></div></div>
+          <div><div class="pay-label">Contraentrega</div><div class="pay-sub">Paga cuando recibas tus libros</div></div>
+        </div>
+        <br>
+        <button class="btn-rojo ancho" onclick="confirmarPago()">🔒 Pagar ahora</button>
+        <button class="btn-outline ancho" onclick="irA('envio')">← Volver a envío</button>
+      </div>
+    </div>
+    <div class="checkout-der">
+      <div class="card-blanca">
+        <div class="card-titulo">Resumen final</div>
+        <div id="pago-resumen-items"></div>
+        <div style="margin-top:14px;">
+          <div class="resumen-fila"><span>Subtotal</span><span id="pago-subtotal">$0</span></div>
+          <div class="resumen-fila"><span>Envío</span><span>$8.000</span></div>
+          <div class="resumen-fila" id="pago-fila-desc" style="display:none;color:var(--verde)"><span>Descuento</span><span id="pago-desc-val">-$0</span></div>
+        </div>
+        <div class="resumen-total"><span>Total</span><span id="pago-total" style="color:var(--rojo)">$0</span></div>
+        <p style="font-size:11px;color:var(--gris-medio);margin-top:12px;text-align:center;">🔒 Pago 100% seguro y encriptado</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PANTALLA 6: CONFIRMACIÓN ==================== -->
+<div class="pantalla" id="pantalla-confirmacion">
+  <nav class="navbar">
+    <div class="navbar-logo">El Lado <span>Rojo</span></div>
+  </nav>
+  <div class="confirmacion-box">
+    <div class="check-grande">✓</div>
+    <h2 class="confirmacion-titulo">¡Pedido confirmado!</h2>
+    <p style="color:var(--gris-medio);margin-bottom:12px;">Gracias por tu compra. Te enviamos un correo de confirmación.</p>
+    <span class="confirmacion-num" id="conf-numero">Pedido #ELR-2025-0000</span>
+    <div class="confirmacion-detalle">
+      <div class="conf-fila"><span class="conf-etiqueta">Nombre</span><span class="conf-valor" id="conf-nombre">—</span></div>
+      <div class="conf-fila"><span class="conf-etiqueta">Dirección</span><span class="conf-valor" id="conf-direccion">—</span></div>
+      <div class="conf-fila"><span class="conf-etiqueta">Ciudad</span><span class="conf-valor" id="conf-ciudad">—</span></div>
+      <div class="conf-fila"><span class="conf-etiqueta">Método de pago</span><span class="conf-valor" id="conf-pago">—</span></div>
+      <div class="conf-fila"><span class="conf-etiqueta">Entrega estimada</span><span class="conf-valor">3 – 5 días hábiles</span></div>
+      <div class="conf-fila conf-total"><span class="conf-etiqueta">Total pagado</span><span class="conf-valor" id="conf-total">$0</span></div>
+    </div>
+    <div id="conf-libros" style="margin-bottom:20px;"></div>
+    <button class="btn-rojo" style="margin-right:10px;" onclick="nuevaCompra()">Seguir comprando</button>
+    <button class="btn-outline" onclick="irA('comentarios')">Dejar una reseña</button>
+  </div>
+</div>
+
+<!-- ==================== PANTALLA 7: COMENTARIOS ==================== -->
+<div class="pantalla" id="pantalla-comentarios">
+  <nav class="navbar">
+    <div class="navbar-logo">El Lado <span>Rojo</span></div>
+    <div class="navbar-links">
+      <span class="nav-link" onclick="irA('catalogo')">Catálogo</span>
+      <span class="nav-link activo">Comentarios</span>
+      <button class="nav-carrito" onclick="irA('carrito')">🛒 <span id="contador-carrito3">0</span></button>
+      <button class="nav-usuario" onclick="cerrarSesion()">Salir</button>
+    </div>
+  </nav>
+  <div class="comentarios-contenido">
+    <h2 class="seccion-titulo">Reseñas de nuestra comunidad</h2>
+    <p class="seccion-sub">Lo que dicen nuestros lectores</p>
+
+    <div class="nuevo-comentario">
+      <h3 style="font-family:var(--font-titulo);font-size:17px;margin-bottom:14px;">Deja tu opinión</h3>
+      <div class="tipo-selector">
+        <button class="tipo-btn activo" onclick="selectTipo(this,'Reseña')">📖 Reseña</button>
+        <button class="tipo-btn" onclick="selectTipo(this,'Sugerencia')">💡 Sugerencia</button>
+        <button class="tipo-btn" onclick="selectTipo(this,'Pregunta')">❓ Pregunta</button>
+      </div>
+      <div class="estrellas-selector" id="estrellas-selector">
+        <span class="estrella-sel" onclick="setEstrellas(1)">★</span>
+        <span class="estrella-sel" onclick="setEstrellas(2)">★</span>
+        <span class="estrella-sel" onclick="setEstrellas(3)">★</span>
+        <span class="estrella-sel" onclick="setEstrellas(4)">★</span>
+        <span class="estrella-sel" onclick="setEstrellas(5)">★</span>
+      </div>
+      <div class="input-grupo">
+        <label>Libro que reseñas (opcional)</label>
+        <input class="input-campo" type="text" id="com-libro" placeholder="Nombre del libro...">
+      </div>
+      <div class="input-grupo">
+        <label>Tu comentario</label>
+        <textarea class="input-campo" id="com-texto" placeholder="Escribe aquí tu opinión o sugerencia..." style="min-height:90px;"></textarea>
+      </div>
+      <button class="btn-rojo" onclick="publicarComentario()">Publicar comentario</button>
+    </div>
+
+    <h3 style="font-family:var(--font-titulo);font-size:18px;margin-bottom:16px;">Comentarios recientes <span id="badge-com" style="font-family:var(--font-body);font-size:12px;background:var(--rojo-claro);color:var(--rojo);padding:3px 10px;border-radius:20px;font-weight:500;"></span></h3>
+    <div id="lista-comentarios"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
